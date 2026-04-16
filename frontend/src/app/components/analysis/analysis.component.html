@@ -1,0 +1,197 @@
+<div class="analysis-page">
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Analyzing your data...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && result">
+    <div class="page-header">
+      <button mat-icon-button (click)="goBack()" matTooltip="Upload new file">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-text">
+        <h1>Analysis Results</h1>
+        <p class="subtitle">
+          {{ result.totalRows }} rows · {{ result.totalColumns }} columns
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="status-banner"
+      [class.ready]="result.isReadyToMigrate"
+      [class.not-ready]="!result.isReadyToMigrate"
+    >
+      <div class="status-text">
+        <strong>{{
+          result.isReadyToMigrate
+            ? "Ready to Migrate"
+            : "Issues Found — Review Before Migrating"
+        }}</strong>
+        <span>{{
+          result.isReadyToMigrate
+            ? "No blocking errors found. You can proceed with migration."
+            : result.errorCount + " error(s) must be fixed before migration."
+        }}</span>
+      </div>
+    </div>
+    <div class="summary-cards">
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="summary-number">{{ result.totalRows }}</div>
+          <div class="summary-label">Total Rows</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="summary-number">{{ result.totalColumns }}</div>
+          <div class="summary-label">Columns</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div
+            class="summary-number"
+            [style.color]="result.errorCount > 0 ? '#c62828' : '#4caf50'"
+          >
+            {{ result.errorCount }}
+          </div>
+          <div class="summary-label">Errors</div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div
+            class="summary-number"
+            [style.color]="result.warningCount > 0 ? '#f57f17' : '#4caf50'"
+          >
+            {{ result.warningCount }}
+          </div>
+          <div class="summary-label">Warnings</div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <mat-card class="section-card">
+      <mat-card-header>
+        <mat-card-title>Detected Schema</mat-card-title>
+        <mat-card-subtitle>
+          Column types automatically detected from your data
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <table mat-table [dataSource]="result.columns" class="full-width-table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Column Name</th>
+            <td mat-cell *matCellDef="let col">
+              <strong>{{ col.name }}</strong>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="detectedType">
+            <th mat-header-cell *matHeaderCellDef>Detected Type</th>
+            <td mat-cell *matCellDef="let col">{{ col.detectedType }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="sqlServerType">
+            <th mat-header-cell *matHeaderCellDef>SQL Server Type</th>
+            <td mat-cell *matCellDef="let col">
+              <code>{{ col.sqlServerType }}</code>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="sample">
+            <th mat-header-cell *matHeaderCellDef>Sample Value</th>
+            <td mat-cell *matCellDef="let col">
+              <span class="sample-value">{{ col.sampleValue }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="schemaColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: schemaColumns"></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="section-card" *ngIf="result.issues.length > 0">
+      <mat-card-header>
+        <mat-card-title>Data Quality Issues</mat-card-title>
+        <mat-card-subtitle>
+          {{ result.errorCount }} error(s) and
+          {{ result.warningCount }} warning(s) found
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <table mat-table [dataSource]="result.issues" class="full-width-table">
+          <ng-container matColumnDef="severity">
+            <th mat-header-cell *matHeaderCellDef>Severity</th>
+            <td mat-cell *matCellDef="let issue">
+              <span
+                [style.color]="
+                  issue.severity === 'Error' ? '#c62828' : '#f57f17'
+                "
+                [style.fontWeight]="'600'"
+              >
+                {{ issue.severity }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="column">
+            <th mat-header-cell *matHeaderCellDef>Column</th>
+            <td mat-cell *matCellDef="let issue">
+              <strong>{{ issue.column }}</strong>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Issue Type</th>
+            <td mat-cell *matCellDef="let issue">{{ issue.type }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="message">
+            <th mat-header-cell *matHeaderCellDef>Message</th>
+            <td mat-cell *matCellDef="let issue">{{ issue.message }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="affected">
+            <th mat-header-cell *matHeaderCellDef>Affected Rows</th>
+            <td mat-cell *matCellDef="let issue">{{ issue.affectedRows }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="recommendation">
+            <th mat-header-cell *matHeaderCellDef>Recommendation</th>
+            <td mat-cell *matCellDef="let issue">
+              <span class="recommendation">{{ issue.recommendation }}</span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="issueColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: issueColumns"
+            [class.error-row]="row.severity === 'Error'"
+            [class.warning-row]="row.severity === 'Warning'"
+          ></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="section-card" *ngIf="result.issues.length === 0">
+      <mat-card-content class="success-content">
+        <h3>No Data Quality Issues Found</h3>
+        <p>Your data is clean and ready to migrate</p>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="action-buttons">
+      <button mat-stroked-button (click)="goBack()">Upload New File</button>
+      <button mat-raised-button color="primary" (click)="goToScripts()">
+        View SQL Scripts
+      </button>
+    </div>
+  </ng-container>
+</div>

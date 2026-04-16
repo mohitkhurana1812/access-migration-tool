@@ -1,0 +1,23 @@
+# Build outputs
+bin/
+obj/
+
+# User specific files
+*.user
+*.suo
+.vs/
+
+# Environment and secrets
+appsettings.Development.json
+appsettings.Production.json
+
+# Temp files our app creates
+/tmp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Rider/VS Code
+.idea/
+*.swp

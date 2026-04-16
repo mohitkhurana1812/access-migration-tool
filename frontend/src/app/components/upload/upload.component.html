@@ -1,0 +1,70 @@
+<div class="upload-page">
+
+      <div class="page-header">
+        <h1>Access Migration Tool</h1>
+        <p class="subtitle">
+          Upload a CSV export from your MS Access database to analyze
+          data quality and generate SQL Server migration scripts
+        </p>
+      </div>
+    
+      <mat-card class="upload-card">
+        <mat-card-content>
+    
+          <div
+            class="drop-zone"
+            [class.dragging]="isDragging"
+            [class.has-file]="selectedFile"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+            (click)="fileInput.click()">
+    
+            <input
+              #fileInput
+              type="file"
+              accept=".csv"
+              style="display:none"
+              (change)="onFileSelected($event)">
+    
+            <ng-container *ngIf="!selectedFile">
+              <mat-icon class="upload-icon">cloud_upload</mat-icon>
+              <h3>Drop your CSV file here</h3>
+              <p>or click to browse</p>
+              <p class="supported-formats">Supported format: .csv</p>
+            </ng-container>
+    
+            <ng-container *ngIf="selectedFile">
+              <mat-icon class="file-icon">description</mat-icon>
+              <h3>{{ selectedFile.name }}</h3>
+              <p>{{ formatFileSize(selectedFile.size) }}</p>
+            </ng-container>
+    
+          </div>
+    
+          <div class="file-actions" *ngIf="selectedFile">
+            <button
+              mat-stroked-button
+              color="warn"
+              (click)="removeFile(); $event.stopPropagation()">
+              Remove
+            </button>
+    
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="isUploading"
+              (click)="uploadFile()">
+              <mat-spinner
+                *ngIf="isUploading"
+                diameter="20"
+                style="display:inline-block; margin-right:8px">
+              </mat-spinner>
+              {{ isUploading ? 'Analyzing...' : 'Upload and Analyze' }}
+            </button>
+          </div>
+    
+        </mat-card-content>
+      </mat-card>
+    
+    </div>

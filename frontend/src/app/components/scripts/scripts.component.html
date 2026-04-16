@@ -1,0 +1,101 @@
+<div class="scripts-page">
+
+      <div class="loading-container" *ngIf="isLoading">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Generating SQL scripts...</p>
+      </div>
+    
+      <ng-container *ngIf="!isLoading && scripts">
+    
+        <div class="page-header">
+          <button mat-icon-button (click)="goBack()" matTooltip="Back to analysis">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <div class="header-text">
+            <h1>SQL Migration Scripts</h1>
+            <p class="subtitle">
+              Table: <strong>{{ scripts.tableName }}</strong>
+              · {{ scripts.totalRows }} rows
+            </p>
+          </div>
+          <div class="header-actions">
+            <button mat-raised-button color="primary" (click)="downloadAllScripts()">
+              Download All Scripts
+            </button>
+          </div>
+        </div>
+    
+        <div class="instructions-banner">
+          Run the CREATE TABLE script first to create the table in SQL Server,
+          then run the INSERT script to migrate your data.
+        </div>
+    
+        <mat-card class="script-card">
+          <mat-card-header>
+            <mat-card-title>CREATE TABLE Script</mat-card-title>
+            <mat-card-subtitle>Run this first — creates the table structure</mat-card-subtitle>
+            <div class="card-actions">
+              <button
+                mat-icon-button
+                matTooltip="Copy to clipboard"
+                (click)="copyToClipboard(scripts!.createTableScript, 'CREATE TABLE script')">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                matTooltip="Download"
+                (click)="downloadScript(scripts!.createTableScript, scripts!.tableName + '-create.sql')">
+                <mat-icon>download</mat-icon>
+              </button>
+            </div>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="script-container">
+              <pre>{{ scripts.createTableScript }}</pre>
+            </div>
+          </mat-card-content>
+        </mat-card>
+    
+        <mat-card class="script-card">
+          <mat-card-header>
+            <mat-card-title>INSERT Script</mat-card-title>
+            <mat-card-subtitle>
+              Run this second — inserts {{ scripts.totalRows }} rows
+            </mat-card-subtitle>
+            <div class="card-actions">
+              <button
+                mat-icon-button
+                matTooltip="Copy to clipboard"
+                (click)="copyToClipboard(scripts!.insertScript, 'INSERT script')">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                matTooltip="Download"
+                (click)="downloadScript(scripts!.insertScript, scripts!.tableName + '-insert.sql')">
+                <mat-icon>download</mat-icon>
+              </button>
+            </div>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="script-container insert-script">
+              <pre>{{ scripts.insertScript }}</pre>
+            </div>
+          </mat-card-content>
+        </mat-card>
+    
+        <div class="action-buttons">
+          <button mat-stroked-button (click)="goHome()">
+            Migrate Another File
+          </button>
+          <button mat-stroked-button (click)="goBack()">
+            Back to Analysis
+          </button>
+          <button mat-raised-button color="primary" (click)="downloadAllScripts()">
+            Download All Scripts
+          </button>
+        </div>
+    
+      </ng-container>
+    
+    </div>

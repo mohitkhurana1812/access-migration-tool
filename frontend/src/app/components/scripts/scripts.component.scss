@@ -1,0 +1,99 @@
+.scripts-page {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      gap: 16px;
+    
+      p { color: #666; }
+    }
+    
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    
+      .header-text {
+        flex: 1;
+    
+        h1 {
+          font-size: 24px;
+          font-weight: 600;
+          color: #333;
+          margin-bottom: 4px;
+        }
+    
+        .subtitle {
+          color: #888;
+          font-size: 13px;
+        }
+      }
+    
+      .header-actions {
+        display: flex;
+        gap: 10px;
+      }
+    }
+    
+    .instructions-banner {
+      background: #f5f8ff;
+      border-left: 4px solid #3f51b5;
+      margin-bottom: 20px;
+      color: #333;
+      font-size: 13px;
+      border-radius: 4px;
+      line-height: 3;
+      padding: 10px 16px;
+    }
+    
+    .script-card {
+      margin-bottom: 20px;
+    
+      mat-card-header {
+        display: flex;
+        align-items: flex-start;
+    
+        .card-actions {
+          margin-left: auto;
+          display: flex;
+          gap: 2px; 
+      margin-top: -4px;
+        }
+      }
+    }
+    
+    .script-container {
+      background: #1e1e1e;
+      border-radius: 6px;
+      padding: 16px;
+      margin-top: 12px;
+      overflow-x: auto;
+      max-height: 280px;
+      overflow-y: auto;
+    
+      pre {
+        color: #d4d4d4;
+        font-family: 'Courier New', monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        margin: 0;
+      }
+    
+      &.insert-script {
+        max-height: 350px;
+      }
+    }
+    
+    .action-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
